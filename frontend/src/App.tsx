@@ -7,6 +7,7 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  Film,
   Gavel,
   Layers,
   Lock,
@@ -138,6 +139,7 @@ export default function App() {
 
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const refreshRpc = async () => {
     setRpcLoading(true);
@@ -351,8 +353,17 @@ export default function App() {
                 : `Snapshot #${telemetry.blockNumber.toLocaleString()}`}
             </span>
             <button
+              id="btn-video-demo"
               type="button"
               className="btn btn-primary btn-sm"
+              onClick={() => setVideoOpen(true)}
+            >
+              <Film size={14} />
+              60s Video Demo
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
               onClick={() => {
                 setTourStep(0);
                 setTourOpen(true);
@@ -1132,11 +1143,79 @@ WRITE_DEPLOYMENTS=1 forge script script/DeployAevum.s.sol:DeployAevum \\
 
       <footer className="footer">
         AevumEscrow · Built for Aevum Builder Challenge #1 (QDay Aevum Testnet · Chain 44005 · Shanghai EVM) ·{" "}
-        <a href="./judge-brief.html">1-Page Judge Brief</a> ·{" "}
+        <a href="./demo.mp4" target="_blank" rel="noreferrer">
+          60s HD Video Demo
+        </a>{" "}
+        · <a href="./judge-brief.html">1-Page Judge Brief</a> ·{" "}
         <a href="https://github.com/AndreyJackKali/aevum-escrow" target="_blank" rel="noreferrer">
           GitHub Repository
         </a>
       </footer>
+
+      {/* 60s HD Video Demo Modal */}
+      {videoOpen && (
+        <div
+          id="aevum-video-modal"
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="60-Second HD Video Demo"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setVideoOpen(false);
+          }}
+        >
+          <div className="modal-card" style={{ maxWidth: 880 }}>
+            <div className="card-header">
+              <h2 className="card-title">
+                <Film size={18} color="#34d399" /> 60-Second HD Video Demo · AevumEscrow v1.1.0
+              </h2>
+              <button type="button" className="btn btn-sm" onClick={() => setVideoOpen(false)}>
+                Close
+              </button>
+            </div>
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster="./demo-poster.png"
+              style={{
+                width: "100%",
+                borderRadius: 10,
+                border: "1px solid var(--border-strong)",
+                background: "#03070a",
+                display: "block",
+              }}
+            >
+              <source src="./demo.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.{" "}
+              <a href="./demo.mp4">Download demo.mp4 directly</a>.
+            </video>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
+                marginTop: 12,
+              }}
+            >
+              <span className="brand-sub">
+                Silent-ready 1280×720 HD walkthrough: Live Aevum RPC · EIP-3009 Gasless Escrow · Dispute &amp;
+                7d Failsafe · 20/20 Foundry + Fork Proof
+              </span>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <a href="./demo.mp4" target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                  <ExternalLink size={13} /> Open Direct MP4
+                </a>
+                <a href="./judge-brief.html" className="btn btn-sm">
+                  <FileCheck2 size={13} /> 1-Page Judge Brief
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 60s Judge Tour Modal */}
       {tourOpen && (

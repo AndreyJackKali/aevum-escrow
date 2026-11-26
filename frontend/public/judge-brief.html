@@ -95,7 +95,7 @@
         .card, .header { background: #ffffff; border-color: #d1d5db; color: #111827; }
         p, td { color: #374151; }
         h2, th { color: #047857; }
-        .actions { display: none; }
+        .actions, .video-card { display: none; }
       }
     </style>
   </head>
@@ -112,9 +112,24 @@
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="./">Open Interactive App</a>
+          <a class="btn" href="./demo.mp4" target="_blank" rel="noreferrer">60s HD Video Demo</a>
           <a class="btn" href="https://github.com/AndreyJackKali/aevum-escrow" target="_blank" rel="noreferrer">GitHub Source</a>
           <button class="btn" onclick="window.print()">Print / Save PDF</button>
         </div>
+      </section>
+
+      <section class="card video-card">
+        <h2>60-Second HD Video Walkthrough (1280×720 · Silent-Ready)</h2>
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          poster="./demo-poster.png"
+          style="width:100%;max-height:460px;border-radius:10px;border:1px solid #26485e;background:#03070a;display:block;"
+        >
+          <source src="./demo.mp4" type="video/mp4" />
+          <a href="./demo.mp4">Download demo.mp4 directly</a>
+        </video>
       </section>
 
       <section class="grid-2">

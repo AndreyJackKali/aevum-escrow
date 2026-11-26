@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
 > **Live Interactive Demo:** https://andreyjackkali.github.io/aevum-escrow/  
+> **60s HD Video Demo:** https://andreyjackkali.github.io/aevum-escrow/demo.mp4  
 > **1-Page Judge Brief:** https://andreyjackkali.github.io/aevum-escrow/judge-brief.html
 
 **AevumEscrow** is a production-grade, non-custodial programmable **`tUSD8`** milestone escrow and settlement hub built specifically for **QDay Aevum Testnet (Chain ID `44005`, Shanghai EVM)** and **Aevum Builder Challenge #1**.
@@ -133,7 +134,7 @@ ESCROW_ADDRESS=<deployed-address> forge script script/DemoFlow.s.sol:DemoFlow \
 | **Technical & Aevum Integration** | 15 pts | Strict Shanghai EVM (`0` Cancun opcodes), live `tUSD8` fork tests on Chain `44005`, live RPC telemetry panel |
 | **Real-World Utility** | 15 pts | Programmable stablecoin settlement for AI agent pipelines, freelance audits, and B2B SLAs + JSON audit receipts |
 | **Safety, Trust & Controls** | 15 pts | Pause-never-traps-funds invariant, `<= 250 bps` arbiter cap, spending ceiling, reentrancy guard, stray-sweep isolation |
-| **Demo Quality** | 10 pts | Live GitHub Pages app + instant 0-gas simulator + responsive desktop/mobile UX (0 console errors) |
+| **Demo Quality** | 10 pts | 58s HD `demo.mp4` walkthrough + live GitHub Pages app + instant 0-gas simulator + responsive desktop/mobile UX (0 console errors) |
 | **Documentation** | 10 pts | MIT license, architecture diagram, 1-command deploy scripts, green CI, and printable `judge-brief.html` |
 
 ---
