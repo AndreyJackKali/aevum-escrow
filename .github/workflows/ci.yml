@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contracts:
+    name: Foundry Contracts, Shanghai Check & Live Aevum Fork
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install forge-std
+        working-directory: contracts
+        run: git clone --depth 1 https://github.com/foundry-rs/forge-std lib/forge-std
+
+      - name: Build & Verify Shanghai EVM (0 Cancun Opcodes)
+        working-directory: contracts
+        run: |
+          forge build
+          node ../scripts/check-shanghai.mjs out
+
+      - name: Run Unit & Fuzz Tests
+        working-directory: contracts
+        run: forge test --no-match-path test/AevumFork.t.sol -vv
+
+      - name: Run Live Aevum Testnet Fork Tests (Chain 44005)
+        working-directory: contracts
+        run: forge test --match-path test/AevumFork.t.sol -vv
+
+  frontend:
+    name: Frontend Vitest, Typecheck & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Vitest unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: TypeScript strict check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Production Vite build
+        working-directory: frontend
+        run: npm run build

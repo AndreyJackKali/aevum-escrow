@@ -1,0 +1,21 @@
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Environment & Secrets (NEVER commit keys)
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# OS / Editor
+.DS_Store
+*.log
+*.tsbuildinfo

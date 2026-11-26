@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AevumEscrow — 1-Page Judge Brief (Aevum Builder Challenge #1)</title>
+    <style>
+      :root {
+        --bg: #070d12;
+        --card: #0e1821;
+        --border: #1d3344;
+        --text: #eaf3f7;
+        --muted: #98b2c2;
+        --emerald: #10b981;
+        --emerald-bright: #34d399;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 28px 18px 48px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+      }
+      .sheet {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .header {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), var(--card) 60%);
+        border: 1px solid #26485e;
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.02em; }
+      h2 { margin: 0 0 10px; font-size: 1rem; color: var(--emerald-bright); }
+      p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: var(--emerald-bright);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--emerald-bright); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      code, pre { font-family: var(--mono); font-size: 0.78rem; color: #a7f3d0; }
+      pre {
+        background: #060b0f;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        margin: 6px 0 0;
+      }
+      a { color: var(--emerald-bright); }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.82rem;
+        border: 1px solid #2b4c63;
+        background: #12212d;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .btn-primary { background: #10b981; border-color: #34d399; color: #03150e; }
+      @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+      @media print {
+        body { background: #ffffff; color: #111827; padding: 0; }
+        .card, .header { background: #ffffff; border-color: #d1d5db; color: #111827; }
+        p, td { color: #374151; }
+        h2, th { color: #047857; }
+        .actions { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <section class="header">
+        <div>
+          <span class="badge">Aevum Builder Challenge #1 · Judge Brief</span>
+          <h1>AevumEscrow — Gasless Programmable tUSD8 Milestone Escrow</h1>
+          <p>
+            Institutional-grade, non-custodial milestone settlement hub for AI agents, freelancers, and B2B
+            commerce on <strong>QDay Aevum Testnet (Chain 44005 · Shanghai EVM)</strong>.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="./">Open Interactive App</a>
+          <a class="btn" href="https://github.com/AndreyJackKali/aevum-escrow" target="_blank" rel="noreferrer">GitHub Source</a>
+          <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>Verified Aevum Integration (Chain 44005)</h2>
+          <table>
+            <tbody>
+              <tr><th>Network</th><td>QDay Aevum Testnet (<code>44005</code> / <code>0xabe5</code>)</td></tr>
+              <tr><th>RPC / Explorer</th><td><code>https://rpc-test.qday.info</code> · <a href="https://explorer-test.qday.info" target="_blank" rel="noreferrer">Explorer</a></td></tr>
+              <tr><th>EVM Version</th><td><strong>Shanghai</strong> (0 Cancun opcodes verified via <code>check-shanghai.mjs</code>)</td></tr>
+              <tr><th>Live tUSD8</th><td><code>0x456569838f1d43009A91ebA4263147Afd7233483</code> (6 dec, EIP-2612 + EIP-3009, EIP-712 v2)</td></tr>
+              <tr><th>Multicall3</th><td><code>0xcA11bde05977b3631167028862bE2a173976CA11</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Automated Verification Summary</h2>
+          <table>
+            <tbody>
+              <tr><th>Foundry Unit + Fuzz</th><td><strong>17 / 17 PASS</strong> (incl. 256-run principal conservation fuzz &amp; reentrancy attack)</td></tr>
+              <tr><th>Live Aevum Fork Tests</th><td><strong>3 / 3 PASS</strong> directly against live <code>rpc-test.qday.info</code> &amp; real <code>tUSD8</code></td></tr>
+              <tr><th>Shanghai Bytecode Gate</th><td><strong>PASS</strong> — 4/4 creation &amp; runtime blobs contain 0 Cancun opcodes</td></tr>
+              <tr><th>Frontend Vitest + Build</th><td><strong>PASS</strong> — BigInt engine invariants, TypeScript strict, Vite production build</td></tr>
+              <tr><th>Headless Chromium QA</th><td><strong>0 console errors · 0 page errors · 0 horizontal overflow</strong> (1440px &amp; 390px)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>7-Criteria Judging Rubric Mapping (100 Points)</h2>
+        <table>
+          <thead>
+            <tr><th>Criterion</th><th>Weight</th><th>AevumEscrow Implementation &amp; Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Innovation</strong></td>
+              <td>20 pts</td>
+              <td>Parameter-bound EIP-3009 <code>authorizationNonce</code> commits contract, chainId, payer, recipient, arbiter, fee cap, deadline, and milestone hashes into a single signature—eliminating relayer tampering while keeping payers 100% gasless.</td>
+            </tr>
+            <tr>
+              <td><strong>2. User Experience</strong></td>
+              <td>15 pts</td>
+              <td>3 funding rails (Gasless EIP-3009, Front-Run Safe EIP-2612 Permit, Standard ERC-20), 1-click MetaMask Aevum network setup, 3 realistic presets, live EIP-712 payload inspector, and a 60s guided Judge Tour.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Technical &amp; Aevum</strong></td>
+              <td>15 pts</td>
+              <td>Strictly <code>solc 0.8.24</code> + <code>evm_version = "shanghai"</code>, zero Cancun opcodes, legacy Type-0 broadcast script, live Aevum RPC telemetry panel, and real Aevum fork tests exercising live <code>tUSD8</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Real-World Utility</strong></td>
+              <td>15 pts</td>
+              <td>Solves milestone payments for AI agent pipelines, freelance smart-contract audits, and B2B stablecoin SLAs with partial/batch milestone releases and downloadable JSON audit receipts.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Safety &amp; Controls</strong></td>
+              <td>15 pts</td>
+              <td>Non-custodial circuit breaker (<code>pauseNewDeals</code> NEVER traps existing funds), hard-capped arbiter fee (&le;250 bps), 7-day arbiter inactivity failsafe refund, <code>maxDealAmount</code> spending ceiling, reentrancy guard, and stray-token recovery protecting <code>totalLocked</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Live Demo</strong></td>
+              <td>10 pts</td>
+              <td>Hosted live on GitHub Pages with live Aevum RPC stats, instant 0-gas simulator, interactive arbiter split slider, deadline time-warp refund test, and mobile responsiveness.</td>
+            </tr>
+            <tr>
+              <td><strong>7. Documentation</strong></td>
+              <td>10 pts</td>
+              <td>MIT license, clean architecture docs, exact 1-command deploy &amp; demo scripts, GitHub Actions CI + Pages automation, and this printable 1-page brief.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>1-Command Aevum Testnet Deployment</h2>
+        <pre>cd contracts
+cast wallet import aevum-deployer --interactive
+WRITE_DEPLOYMENTS=1 forge script script/DeployAevum.s.sol:DeployAevum \
+  --rpc-url https://rpc-test.qday.info --account aevum-deployer \
+  --evm-version shanghai --legacy --broadcast</pre>
+      </section>
+    </div>
+  </body>
+</html>
