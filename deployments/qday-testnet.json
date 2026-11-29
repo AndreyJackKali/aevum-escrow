@@ -1,0 +1,135 @@
+{
+  "network": "QDay Aevum Testnet",
+  "chainId": 44005,
+  "chainIdHex": "0xabe5",
+  "rpcUrl": "https://rpc-test.qday.info",
+  "explorerUrl": "https://explorer-test.qday.info",
+  "evmVersion": "shanghai",
+  "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "tusd8Decimals": 6,
+  "tusd8Domain": {
+    "name": "tUSD8",
+    "version": "2",
+    "chainId": 44005,
+    "verifyingContract": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "domainSeparator": "0x7838e6c46f8f9874236c9747d9896552a03d22c7c3e701b198879de2cb658022"
+  },
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "deployer": "0x5C7852265dAC8d322d761ca5308D18986CCAb32C",
+  "owner": "0x5C7852265dAC8d322d761ca5308D18986CCAb32C",
+  "escrow": "0xb32e113F70247d44b5e986dD56A1008Cc175f406",
+  "deployTxHash": "0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea",
+  "deployBlock": 4415259,
+  "runtimeCodeSizeBytes": 13325,
+  "maxDealAmount": "1000000000000",
+  "status": "deployed_and_verified_e2e",
+  "deployedAt": "2026-11-29T08:27:53Z",
+  "demoParticipants": {
+    "payer": "0x5C7852265dAC8d322d761ca5308D18986CCAb32C",
+    "recipient": "0x00000000000000000000000000000000000Ae701",
+    "arbiter": "0x00000000000000000000000000000000000aE702"
+  },
+  "liveTransactions": [
+    {
+      "label": "Deploy AevumEscrow (Shanghai EVM)",
+      "rail": "Deployment",
+      "dealId": null,
+      "amountTusd8": null,
+      "txHash": "0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea",
+      "blockNumber": 4415259,
+      "gasUsed": 3033193,
+      "status": "success"
+    },
+    {
+      "label": "Deal #1: tUSD8.approve(AevumEscrow, 1.00 tUSD8)",
+      "rail": "Standard ERC-20",
+      "dealId": 1,
+      "amountTusd8": "1.00",
+      "txHash": "0xe96ea703f5a8e63e441826a69c72ea5409d32970b4224cfd19141a475fa18ecf",
+      "blockNumber": 4415342,
+      "gasUsed": 55568,
+      "status": "success"
+    },
+    {
+      "label": "Deal #1: createAndFund (2 milestones: 0.40 + 0.60 tUSD8)",
+      "rail": "Standard ERC-20",
+      "dealId": 1,
+      "amountTusd8": "1.00",
+      "txHash": "0xaafe2118815a032176cd2e5e2bb5369f89c164bde79619b09675ef3890fe8b62",
+      "blockNumber": 4415346,
+      "gasUsed": 368315,
+      "status": "success"
+    },
+    {
+      "label": "Deal #1: releaseMilestone(1, 0) -> 0.40 tUSD8",
+      "rail": "Standard ERC-20",
+      "dealId": 1,
+      "amountTusd8": "0.40",
+      "txHash": "0xd772b61924d8d87d9072d4257563660c084b74829c8721d56c3d991ad35e0d04",
+      "blockNumber": 4415351,
+      "gasUsed": 113621,
+      "status": "success"
+    },
+    {
+      "label": "Deal #1: releaseAllRemaining(1) -> 0.60 tUSD8 (Completed)",
+      "rail": "Standard ERC-20",
+      "dealId": 1,
+      "amountTusd8": "0.60",
+      "txHash": "0x4ed952dc33e6d0cf7529a89acc0d9b7df31da7774e19f2a44cc531a15b90d5a8",
+      "blockNumber": 4415355,
+      "gasUsed": 77804,
+      "status": "success"
+    },
+    {
+      "label": "Deal #2: createAndFundWithAuthorization (EIP-3009, 0 approve, 1.00 tUSD8)",
+      "rail": "Gasless EIP-3009",
+      "dealId": 2,
+      "amountTusd8": "1.00",
+      "txHash": "0x39541eb1f1d27d33d036eaaeb5872ed955a9532cd87afc07751db9ff7f33258b",
+      "blockNumber": 4415401,
+      "gasUsed": 407909,
+      "status": "success"
+    },
+    {
+      "label": "Deal #2: releaseMilestone(2, 0) -> 0.50 tUSD8",
+      "rail": "Gasless EIP-3009",
+      "dealId": 2,
+      "amountTusd8": "0.50",
+      "txHash": "0x1edbd2484bf583cbe3fe3571726cac905b1d157eea01d10d69f293a0bb07fd49",
+      "blockNumber": 4415406,
+      "gasUsed": 96521,
+      "status": "success"
+    },
+    {
+      "label": "Deal #2: releaseAllRemaining(2) -> 0.50 tUSD8 (Completed)",
+      "rail": "Gasless EIP-3009",
+      "dealId": 2,
+      "amountTusd8": "0.50",
+      "txHash": "0xb48c99102ffea219d324af8d542dff92736466eb46c5002a03982216c191227b",
+      "blockNumber": 4415409,
+      "gasUsed": 77804,
+      "status": "success"
+    },
+    {
+      "label": "Deal #3: createAndFundWithPermit (1-Tx EIP-2612, 0.50 tUSD8)",
+      "rail": "1-Tx EIP-2612 Permit",
+      "dealId": 3,
+      "amountTusd8": "0.50",
+      "txHash": "0xe42bf2aa3ed7dbeb39b1512e5303726f06228f95a20c2afbdbd4378bcc118dc3",
+      "blockNumber": 4415413,
+      "gasUsed": 409901,
+      "status": "success"
+    },
+    {
+      "label": "Deal #3: releaseAllRemaining(3) -> 0.50 tUSD8 (Completed)",
+      "rail": "1-Tx EIP-2612 Permit",
+      "dealId": 3,
+      "amountTusd8": "0.50",
+      "txHash": "0x9579023e35c390b444a7a3aa9f95d947f6f718d8fdb16ac6efdff360a42de31a",
+      "blockNumber": 4415416,
+      "gasUsed": 102253,
+      "status": "success"
+    }
+  ],
+  "notes": "Live deployed on QDay Aevum Testnet (Chain 44005) at 0xb32e113F70247d44b5e986dD56A1008Cc175f406 (block 4415259). All 3 funding rails (Standard ERC-20, Gasless EIP-3009 receiveWithAuthorization, and 1-Tx EIP-2612 permit) executed and settled end-to-end with real tUSD8 (2.50 tUSD8 settled across 3 completed deals)."
+}

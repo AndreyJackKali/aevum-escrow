@@ -13,6 +13,9 @@ export const AEVUM_CONFIG = {
   },
   contracts: {
     tusd8: "0x456569838f1d43009A91ebA4263147Afd7233483",
+    escrow: "0xb32e113F70247d44b5e986dD56A1008Cc175f406",
+    deployTxHash: "0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea",
+    deployBlock: 4415259,
     multicall3: "0xcA11bde05977b3631167028862bE2a173976CA11",
     deployer: "0x5C7852265dAC8d322d761ca5308D18986CCAb32C",
   },
@@ -35,6 +38,10 @@ export interface LiveAevumTelemetry {
   tusd8TotalSupplyMicro: string;
   tusd8Version: string;
   domainSeparator: string;
+  escrowDealCount: number;
+  escrowTotalLockedMicro: string;
+  escrowNewDealsPaused: boolean;
+  escrowMaxDealMicro: string;
   fetchedAtIso: string;
   latencyMs: number | null;
   note?: string;
@@ -43,19 +50,23 @@ export interface LiveAevumTelemetry {
 export const FALLBACK_TELEMETRY: LiveAevumTelemetry = {
   source: "verified_snapshot",
   chainId: 44005,
-  blockNumber: 4170936,
+  blockNumber: 4415416,
   tusd8Name: "tUSD8",
   tusd8Symbol: "tUSD8",
   tusd8Decimals: 6,
   tusd8TotalSupplyMicro: "3227400000000",
   tusd8Version: "2",
   domainSeparator: AEVUM_CONFIG.tusd8Domain.domainSeparator,
-  fetchedAtIso: "2026-11-26T11:43:16Z",
+  escrowDealCount: 3,
+  escrowTotalLockedMicro: "0",
+  escrowNewDealsPaused: false,
+  escrowMaxDealMicro: "1000000000000",
+  fetchedAtIso: "2026-11-29T08:30:35Z",
   latencyMs: null,
-  note: "Verified on-chain snapshot from Aevum Testnet (Chain 44005).",
+  note: "Verified on-chain snapshot from Aevum Testnet (Chain 44005) after live E2E settlement.",
 };
 
-// Precomputed 4-byte selectors for read-only tUSD8 inspection
+// Precomputed 4-byte selectors for read-only tUSD8 & AevumEscrow inspection
 const SELECTORS = {
   name: "0x06fdde03",
   symbol: "0x95d89b41",
@@ -63,6 +74,10 @@ const SELECTORS = {
   totalSupply: "0x18160ddd",
   domainSeparator: "0x3644e515",
   version: "0x54fd4d50",
+  dealCount: "0xeadb3c9c",
+  totalLocked: "0x56891412",
+  newDealsPaused: "0xeea640a4",
+  maxDealAmount: "0x1a672307",
 } as const;
 
 async function rpcCall<T>(method: string, params: unknown[], signal: AbortSignal): Promise<T> {
@@ -105,17 +120,34 @@ export async function fetchLiveAevumTelemetry(timeoutMs = 5500): Promise<LiveAev
   const started = Date.now();
   try {
     const t = AEVUM_CONFIG.contracts.tusd8;
-    const [chainHex, blockHex, nameHex, symbolHex, decHex, supplyHex, domainHex, verHex] =
-      await Promise.all([
-        rpcCall<string>("eth_chainId", [], controller.signal),
-        rpcCall<string>("eth_blockNumber", [], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.name }, "latest"], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.symbol }, "latest"], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.decimals }, "latest"], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.totalSupply }, "latest"], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.domainSeparator }, "latest"], controller.signal),
-        rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.version }, "latest"], controller.signal),
-      ]);
+    const e = AEVUM_CONFIG.contracts.escrow;
+    const [
+      chainHex,
+      blockHex,
+      nameHex,
+      symbolHex,
+      decHex,
+      supplyHex,
+      domainHex,
+      verHex,
+      dealCountHex,
+      lockedHex,
+      pausedHex,
+      maxDealHex,
+    ] = await Promise.all([
+      rpcCall<string>("eth_chainId", [], controller.signal),
+      rpcCall<string>("eth_blockNumber", [], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.name }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.symbol }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.decimals }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.totalSupply }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.domainSeparator }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: t, data: SELECTORS.version }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: e, data: SELECTORS.dealCount }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: e, data: SELECTORS.totalLocked }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: e, data: SELECTORS.newDealsPaused }, "latest"], controller.signal),
+      rpcCall<string>("eth_call", [{ to: e, data: SELECTORS.maxDealAmount }, "latest"], controller.signal),
+    ]);
 
     return {
       source: "live_rpc",
@@ -127,6 +159,10 @@ export async function fetchLiveAevumTelemetry(timeoutMs = 5500): Promise<LiveAev
       tusd8TotalSupplyMicro: decodeAbiUint(supplyHex).toString(),
       tusd8Version: decodeAbiString(verHex) || "2",
       domainSeparator: domainHex,
+      escrowDealCount: Number(decodeAbiUint(dealCountHex)),
+      escrowTotalLockedMicro: decodeAbiUint(lockedHex).toString(),
+      escrowNewDealsPaused: decodeAbiUint(pausedHex) !== 0n,
+      escrowMaxDealMicro: decodeAbiUint(maxDealHex).toString(),
       fetchedAtIso: new Date().toISOString(),
       latencyMs: Date.now() - started,
     };
@@ -185,4 +221,8 @@ export async function addAevumNetworkToWallet(): Promise<{ ok: boolean; message:
 
 export function explorerAddressUrl(addr: string): string {
   return `${AEVUM_CONFIG.explorerUrl}/address/${addr}`;
+}
+
+export function explorerTxUrl(txHash: string): string {
+  return `${AEVUM_CONFIG.explorerUrl}/tx/${txHash}`;
 }

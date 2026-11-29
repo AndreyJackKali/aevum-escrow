@@ -5,12 +5,34 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
 > **Live Interactive Demo:** https://andreyjackkali.github.io/aevum-escrow/  
+> **Live `AevumEscrow` (Chain `44005`):** [`0xb32e113F70247d44b5e986dD56A1008Cc175f406`](https://explorer-test.qday.info/address/0xb32e113F70247d44b5e986dD56A1008Cc175f406) (Block `#4,415,259`)  
 > **60s HD Video Demo:** https://andreyjackkali.github.io/aevum-escrow/demo.mp4  
 > **1-Page Judge Brief:** https://andreyjackkali.github.io/aevum-escrow/judge-brief.html
 
-**AevumEscrow** is a production-grade, non-custodial programmable **`tUSD8`** milestone escrow and settlement hub built specifically for **QDay Aevum Testnet (Chain ID `44005`, Shanghai EVM)** and **Aevum Builder Challenge #1**.
+**AevumEscrow** is a production-grade, non-custodial programmable **`tUSD8`** milestone escrow and settlement hub **deployed live and verified end-to-end on QDay Aevum Testnet (Chain ID `44005`, Shanghai EVM)** for **Aevum Builder Challenge #1**.
 
 It enables **AI agents, freelancers, and B2B counterparties** to lock and progressively release `tUSD8` across multi-milestone schedules with **zero native `tQDAY` gas required from the payer** via `tUSD8`'s native **EIP-3009 `receiveWithAuthorization`**, **single-transaction EIP-2612 `permit`**, capped neutral arbitration (`<= 2.50%`), automatic deadline refunds, and an emergency circuit breaker that **never traps existing funds**.
+
+---
+
+## Live QDay Aevum Testnet Deployment & On-Chain E2E Proof (Chain `44005`)
+
+All three funding rails (`Standard ERC-20`, `Gasless EIP-3009 receiveWithAuthorization`, and `1-Tx EIP-2612 permit`) were executed and settled end-to-end on **live QDay Aevum Testnet (`44005`)** with real `tUSD8` (`2.50 tUSD8` settled across 3 completed multi-milestone deals; full manifest in [`deployments/qday-testnet.json`](deployments/qday-testnet.json)):
+
+| Step | Rail | Action | Block | Status | Explorer Proof |
+|---|---|---|---:|:---:|---|
+| 0 | **Deploy** | Deploy `AevumEscrow` (`0xb32e113F70247d44b5e986dD56A1008Cc175f406`, Shanghai EVM) | `4415259` | `1` | [`0x2d91b4...62a6ea`](https://explorer-test.qday.info/tx/0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea) |
+| 1 | **Standard ERC-20** | Deal #1: `tUSD8.approve(escrow, 1.00 tUSD8)` | `4415342` | `1` | [`0xe96ea7...a18ecf`](https://explorer-test.qday.info/tx/0xe96ea703f5a8e63e441826a69c72ea5409d32970b4224cfd19141a475fa18ecf) |
+| 2 | **Standard ERC-20** | Deal #1: `createAndFund` (`1.00 tUSD8`: `0.40` + `0.60`) | `4415346` | `1` | [`0xaafe21...fe8b62`](https://explorer-test.qday.info/tx/0xaafe2118815a032176cd2e5e2bb5369f89c164bde79619b09675ef3890fe8b62) |
+| 3 | **Standard ERC-20** | Deal #1: `releaseMilestone(1, 0)` (`0.40 tUSD8`) | `4415351` | `1` | [`0xd772b6...5e0d04`](https://explorer-test.qday.info/tx/0xd772b61924d8d87d9072d4257563660c084b74829c8721d56c3d991ad35e0d04) |
+| 4 | **Standard ERC-20** | Deal #1: `releaseAllRemaining(1)` (`0.60 tUSD8` -> `Completed`) | `4415355` | `1` | [`0x4ed952...90d5a8`](https://explorer-test.qday.info/tx/0x4ed952dc33e6d0cf7529a89acc0d9b7df31da7774e19f2a44cc531a15b90d5a8) |
+| 5 | **Gasless EIP-3009** | Deal #2: `createAndFundWithAuthorization` (`1.00 tUSD8`, **0 approve tx!**) | `4415401` | `1` | [`0x39541e...33258b`](https://explorer-test.qday.info/tx/0x39541eb1f1d27d33d036eaaeb5872ed955a9532cd87afc07751db9ff7f33258b) |
+| 6 | **Gasless EIP-3009** | Deal #2: `releaseMilestone(2, 0)` (`0.50 tUSD8`) | `4415406` | `1` | [`0x1edbd2...07fd49`](https://explorer-test.qday.info/tx/0x1edbd2484bf583cbe3fe3571726cac905b1d157eea01d10d69f293a0bb07fd49) |
+| 7 | **Gasless EIP-3009** | Deal #2: `releaseAllRemaining(2)` (`0.50 tUSD8` -> `Completed`) | `4415409` | `1` | [`0xb48c99...91227b`](https://explorer-test.qday.info/tx/0xb48c99102ffea219d324af8d542dff92736466eb46c5002a03982216c191227b) |
+| 8 | **1-Tx EIP-2612** | Deal #3: `createAndFundWithPermit` (`0.50 tUSD8`, 1-tx permit+fund) | `4415413` | `1` | [`0xe42bf2...118dc3`](https://explorer-test.qday.info/tx/0xe42bf2aa3ed7dbeb39b1512e5303726f06228f95a20c2afbdbd4378bcc118dc3) |
+| 9 | **1-Tx EIP-2612** | Deal #3: `releaseAllRemaining(3)` (`0.50 tUSD8` -> `Completed`) | `4415416` | `1` | [`0x957902...2de31a`](https://explorer-test.qday.info/tx/0x9579023e35c390b444a7a3aa9f95d947f6f718d8fdb16ac6efdff360a42de31a) |
+
+Verified final on-chain state (`https://rpc-test.qday.info`): `dealCount() == 3`, `totalLocked() == 0`, `newDealsPaused() == false`, recipient `0x00000000000000000000000000000000000Ae701` received `2.500000 tUSD8`.
 
 ---
 
@@ -49,10 +71,11 @@ It enables **AI agents, freelancers, and B2B counterparties** to lock and progre
 | RPC URL | `https://rpc-test.qday.info` (HTTPS only, `eth_getLogs` max 1,000 blocks) |
 | Explorer | https://explorer-test.qday.info |
 | EVM Version | **Shanghai** (`evm_version = "shanghai"` — verified 0 Cancun opcodes via `scripts/check-shanghai.mjs`) |
+| Live `AevumEscrow` | [`0xb32e113F70247d44b5e986dD56A1008Cc175f406`](https://explorer-test.qday.info/address/0xb32e113F70247d44b5e986dD56A1008Cc175f406) (Deploy Block `4415259`, Tx [`0x2d91b4...62a6ea`](https://explorer-test.qday.info/tx/0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea)) |
 | Live `tUSD8` | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) (6 decimals, EIP-2612 + EIP-3009, EIP-712 `name: "tUSD8"`, `version: "2"`) |
 | `DOMAIN_SEPARATOR` | `0x7838e6c46f8f9874236c9747d9896552a03d22c7c3e701b198879de2cb658022` |
 | `Multicall3` | `0xcA11bde05977b3631167028862bE2a173976CA11` |
-| Reference Deployer | `0x5C7852265dAC8d322d761ca5308D18986CCAb32C` (no keys stored in repo) |
+| Deployer / Owner | [`0x5C7852265dAC8d322d761ca5308D18986CCAb32C`](https://explorer-test.qday.info/address/0x5C7852265dAC8d322d761ca5308D18986CCAb32C) (no keys stored in repo) |
 
 ---
 

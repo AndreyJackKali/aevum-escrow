@@ -134,22 +134,24 @@
 
       <section class="grid-2">
         <div class="card">
-          <h2>Verified Aevum Integration (Chain 44005)</h2>
+          <h2>Live QDay Aevum Deployment (Chain 44005)</h2>
           <table>
             <tbody>
               <tr><th>Network</th><td>QDay Aevum Testnet (<code>44005</code> / <code>0xabe5</code>)</td></tr>
-              <tr><th>RPC / Explorer</th><td><code>https://rpc-test.qday.info</code> · <a href="https://explorer-test.qday.info" target="_blank" rel="noreferrer">Explorer</a></td></tr>
+              <tr><th>AevumEscrow</th><td><a href="https://explorer-test.qday.info/address/0xb32e113F70247d44b5e986dD56A1008Cc175f406" target="_blank" rel="noreferrer"><code>0xb32e113F70247d44b5e986dD56A1008Cc175f406</code></a> (Block #4,415,259)</td></tr>
+              <tr><th>Deploy Tx</th><td><a href="https://explorer-test.qday.info/tx/0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea" target="_blank" rel="noreferrer"><code>0x2d91b4...62a6ea</code></a> (status=1, 3,033,193 gas)</td></tr>
+              <tr><th>Live tUSD8</th><td><a href="https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483" target="_blank" rel="noreferrer"><code>0x456569838f1d43009A91ebA4263147Afd7233483</code></a> (6 dec, EIP-2612 + EIP-3009, v2)</td></tr>
               <tr><th>EVM Version</th><td><strong>Shanghai</strong> (0 Cancun opcodes verified via <code>check-shanghai.mjs</code>)</td></tr>
-              <tr><th>Live tUSD8</th><td><code>0x456569838f1d43009A91ebA4263147Afd7233483</code> (6 dec, EIP-2612 + EIP-3009, EIP-712 v2)</td></tr>
-              <tr><th>Multicall3</th><td><code>0xcA11bde05977b3631167028862bE2a173976CA11</code></td></tr>
+              <tr><th>Deployer / Owner</th><td><a href="https://explorer-test.qday.info/address/0x5C7852265dAC8d322d761ca5308D18986CCAb32C" target="_blank" rel="noreferrer"><code>0x5C7852265dAC8d322d761ca5308D18986CCAb32C</code></a></td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="card">
-          <h2>Automated Verification Summary</h2>
+          <h2>Automated &amp; Live On-Chain Verification</h2>
           <table>
             <tbody>
+              <tr><th>Live E2E On-Chain</th><td><strong>10 / 10 TXS PASS</strong> (Deploy + all 3 rails: Standard, EIP-3009, EIP-2612 · 2.50 tUSD8 settled)</td></tr>
               <tr><th>Foundry Unit + Fuzz</th><td><strong>17 / 17 PASS</strong> (incl. 256-run principal conservation fuzz &amp; reentrancy attack)</td></tr>
               <tr><th>Live Aevum Fork Tests</th><td><strong>3 / 3 PASS</strong> directly against live <code>rpc-test.qday.info</code> &amp; real <code>tUSD8</code></td></tr>
               <tr><th>Shanghai Bytecode Gate</th><td><strong>PASS</strong> — 4/4 creation &amp; runtime blobs contain 0 Cancun opcodes</td></tr>
@@ -158,6 +160,23 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="card">
+        <h2>Live QDay Testnet E2E Settlement Proofs (Real tUSD8 · All 3 Funding Rails)</h2>
+        <table>
+          <thead>
+            <tr><th>Rail</th><th>Lifecycle Step</th><th>Block</th><th>Explorer Proof</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Deploy</strong></td><td>Deploy <code>AevumEscrow</code> (Shanghai EVM, 13,325 bytes runtime)</td><td><code>#4,415,259</code></td><td><a href="https://explorer-test.qday.info/tx/0x2d91b4ffeb049a6b3def208848e6363b52241e04f3aeeb2993e209139562a6ea" target="_blank" rel="noreferrer"><code>0x2d91b4...62a6ea</code></a></td></tr>
+            <tr><td><strong>Standard ERC-20</strong></td><td>Deal #1: <code>approve</code> + <code>createAndFund</code> (1.00 tUSD8: 0.40 + 0.60)</td><td><code>#4,415,342–346</code></td><td><a href="https://explorer-test.qday.info/tx/0xe96ea703f5a8e63e441826a69c72ea5409d32970b4224cfd19141a475fa18ecf" target="_blank" rel="noreferrer"><code>0xe96ea7...a18ecf</code></a> · <a href="https://explorer-test.qday.info/tx/0xaafe2118815a032176cd2e5e2bb5369f89c164bde79619b09675ef3890fe8b62" target="_blank" rel="noreferrer"><code>0xaafe21...fe8b62</code></a></td></tr>
+            <tr><td><strong>Standard ERC-20</strong></td><td>Deal #1: <code>releaseMilestone(1,0)</code> (0.40) + <code>releaseAllRemaining(1)</code> (0.60 · Completed)</td><td><code>#4,415,351–355</code></td><td><a href="https://explorer-test.qday.info/tx/0xd772b61924d8d87d9072d4257563660c084b74829c8721d56c3d991ad35e0d04" target="_blank" rel="noreferrer"><code>0xd772b6...5e0d04</code></a> · <a href="https://explorer-test.qday.info/tx/0x4ed952dc33e6d0cf7529a89acc0d9b7df31da7774e19f2a44cc531a15b90d5a8" target="_blank" rel="noreferrer"><code>0x4ed952...90d5a8</code></a></td></tr>
+            <tr><td><strong>Gasless EIP-3009</strong></td><td>Deal #2: <code>createAndFundWithAuthorization</code> (1.00 tUSD8 · ZERO approve tx!)</td><td><code>#4,415,401</code></td><td><a href="https://explorer-test.qday.info/tx/0x39541eb1f1d27d33d036eaaeb5872ed955a9532cd87afc07751db9ff7f33258b" target="_blank" rel="noreferrer"><code>0x39541e...33258b</code></a></td></tr>
+            <tr><td><strong>Gasless EIP-3009</strong></td><td>Deal #2: <code>releaseMilestone(2,0)</code> (0.50) + <code>releaseAllRemaining(2)</code> (0.50 · Completed)</td><td><code>#4,415,406–409</code></td><td><a href="https://explorer-test.qday.info/tx/0x1edbd2484bf583cbe3fe3571726cac905b1d157eea01d10d69f293a0bb07fd49" target="_blank" rel="noreferrer"><code>0x1edbd2...07fd49</code></a> · <a href="https://explorer-test.qday.info/tx/0xb48c99102ffea219d324af8d542dff92736466eb46c5002a03982216c191227b" target="_blank" rel="noreferrer"><code>0xb48c99...91227b</code></a></td></tr>
+            <tr><td><strong>1-Tx EIP-2612</strong></td><td>Deal #3: <code>createAndFundWithPermit</code> (0.50) + <code>releaseAllRemaining(3)</code> (Completed)</td><td><code>#4,415,413–416</code></td><td><a href="https://explorer-test.qday.info/tx/0xe42bf2aa3ed7dbeb39b1512e5303726f06228f95a20c2afbdbd4378bcc118dc3" target="_blank" rel="noreferrer"><code>0xe42bf2...118dc3</code></a> · <a href="https://explorer-test.qday.info/tx/0x9579023e35c390b444a7a3aa9f95d947f6f718d8fdb16ac6efdff360a42de31a" target="_blank" rel="noreferrer"><code>0x957902...2de31a</code></a></td></tr>
+          </tbody>
+        </table>
       </section>
 
       <section class="card">

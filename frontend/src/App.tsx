@@ -27,6 +27,7 @@ import {
   type LiveAevumTelemetry,
   addAevumNetworkToWallet,
   explorerAddressUrl,
+  explorerTxUrl,
   fetchLiveAevumTelemetry,
 } from "./lib/aevum";
 import {
@@ -53,13 +54,26 @@ import {
   totalLockedMicro,
 } from "./lib/escrowEngine";
 
+interface LiveTransactionRecord {
+  label: string;
+  rail: string;
+  dealId: number | null;
+  amountTusd8: string | null;
+  txHash: string;
+  blockNumber: number;
+  gasUsed: number;
+  status: string;
+}
+
 interface DeploymentManifest {
   network: string;
   chainId: number;
   tusd8: string;
   escrow: string | null;
+  deployTxHash?: string | null;
   deployBlock: number | null;
   status: string;
+  liveTransactions?: LiveTransactionRecord[];
   notes?: string;
 }
 
@@ -68,19 +82,19 @@ const JUDGE_TOUR_STEPS = [
     criterion: "1. Innovation (20 pts)",
     title: "Parameter-Bound Gasless EIP-3009 Milestone Escrow",
     body: "Unlike simple 1-shot checkouts, AevumEscrow binds every deal parameter (recipient, arbiter, fee cap, deadline, milestone hashes) into the EIP-3009 authorizationNonce. AI agents and B2B buyers fund multi-milestone escrows with ZERO tQDAY gas while relayers are cryptographically prevented from tampering with any term.",
-    proof: "See AevumEscrow.sol:authorizationNonce() & test_createAndFundWithAuthorization_relayerCannotTamperRecipient()",
+    proof: "Live EIP-3009 Deal #2 settled on Chain 44005 (tx 0x3954...258b) + unit & fork anti-tamper tests.",
   },
   {
     criterion: "2. User Experience (15 pts)",
     title: "3 Funding Rails + Instant 0-Gas Simulator + 1-Click Wallet Setup",
     body: "Switch seamlessly between Gasless EIP-3009, 1-Tx EIP-2612 Permit (front-run safe), and Standard ERC-20. Judges can inspect live EIP-712 payloads, add QDay Aevum Testnet (Chain 44005 / 0xabe5) to MetaMask in one click, and run full milestone & dispute flows immediately.",
-    proof: "Try switching presets or funding rails in the Workbench below.",
+    proof: "All 3 funding rails verified live on Chain 44005 with real tUSD8.",
   },
   {
     criterion: "3. Technical & Aevum Integration (15 pts)",
-    title: "Strictly Shanghai EVM + Live Chain 44005 Fork Verified",
-    body: "Compiled with solc 0.8.24 & evm_version='shanghai' and verified by scripts/check-shanghai.mjs (0 Cancun opcodes: no MCOPY/TSTORE/TLOAD). Foundry fork tests execute real EIP-3009 ReceiveWithAuthorization & EIP-2612 permit directly against live tUSD8 (0x4565...3483) on https://rpc-test.qday.info.",
-    proof: "20/20 Foundry tests pass (17 unit + 256-run fuzz + 3 live Aevum fork tests).",
+    title: "Live on QDay Testnet (44005) · Strictly Shanghai EVM",
+    body: "Deployed live at 0xb32e113F70247d44b5e986dD56A1008Cc175f406 (Block #4,415,259) using solc 0.8.24 & evm_version='shanghai' with 0 Cancun opcodes. Verified end-to-end against live tUSD8 (0x4565...3483) across Standard, EIP-3009, and EIP-2612 rails.",
+    proof: "10/10 live QDay Testnet txs confirmed (status=1) + 20/20 Foundry unit/fuzz/fork tests pass.",
   },
   {
     criterion: "4. Real-World Utility (15 pts)",
@@ -96,15 +110,15 @@ const JUDGE_TOUR_STEPS = [
   },
   {
     criterion: "6. Live Demo Quality (10 pts)",
-    title: "Live Aevum RPC Telemetry + Zero-Friction Interactive Lifecycle",
-    body: "The header and telemetry panel poll https://rpc-test.qday.info directly for live Chain 44005 block height, tUSD8 totalSupply, and EIP-712 DOMAIN_SEPARATOR (with verified fallback snapshot), paired with interactive dispute split math and time-warp refund testing.",
+    title: "Live On-Chain State Reads + Zero-Friction Interactive Lifecycle",
+    body: "The telemetry panel polls https://rpc-test.qday.info directly for live Chain 44005 block height, live AevumEscrow dealCount()/totalLocked(), tUSD8 totalSupply, and EIP-712 DOMAIN_SEPARATOR, paired with clickable QDay Explorer proofs and instant simulator controls.",
     proof: "Zero console errors, zero horizontal overflow on desktop (1440px) and mobile (390px).",
   },
   {
     criterion: "7. Documentation & Reproducibility (10 pts)",
-    title: "1-Command Deploy, Standalone Judge Brief & CI Green",
-    body: "Includes MIT license, architecture diagram, exact 1-command Forge broadcast script (--evm-version shanghai --legacy), automated GitHub Actions CI (Foundry + Shanghai check + Vitest + Vite build), and a printable 1-page judge-brief.html.",
-    proof: "Open ./judge-brief.html or inspect the GitHub repo README.",
+    title: "1-Command Deploy, On-Chain Manifest & Green CI",
+    body: "Includes MIT license, deployments/qday-testnet.json manifest, architecture diagram, exact 1-command Forge broadcast script (--evm-version shanghai --legacy), automated GitHub Actions CI, and printable judge-brief.html.",
+    proof: "Open ./judge-brief.html or inspect Live Aevum Contract Mode for every verified tx link.",
   },
 ];
 
@@ -172,7 +186,7 @@ export default function App() {
       const deadline = protocol.currentTimeSec + Math.round((draft.deadlineHours || 24) * 3600);
       const eip712 = buildEip712Payload({
         fundingMode: draft.fundingMode,
-        escrowAddress: manifest?.escrow ?? "0xAevumEscrowPreview00000000000000000044005",
+        escrowAddress: manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow,
         payer: draft.payer,
         recipient: draft.recipient,
         arbiter: draft.arbiter,
@@ -207,7 +221,7 @@ export default function App() {
       const result = createDealInState(
         protocol,
         draft,
-        manifest?.escrow ?? "0xAevumEscrowPreview00000000000000000044005"
+        manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow
       );
       setProtocol(result.state);
       setBanner({
@@ -404,7 +418,10 @@ export default function App() {
           <div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <span className="pill pill-emerald">
-                <ShieldCheck size={13} /> Shanghai-Safe Bytecode (0 Cancun Opcodes)
+                <CheckCircle2 size={13} /> LIVE on QDay Testnet (44005) · Block #4,415,259
+              </span>
+              <span className="pill pill-emerald">
+                <ShieldCheck size={13} /> Shanghai-Safe (0 Cancun Opcodes)
               </span>
               <span className="pill pill-cyan">
                 <Zap size={13} /> EIP-3009 Gasless + EIP-2612 Permit
@@ -412,10 +429,20 @@ export default function App() {
             </div>
             <h1>Programmable tUSD8 Milestone Escrow for AI Agents &amp; B2B Commerce</h1>
             <p>
-              Fund multi-milestone stablecoin agreements on <strong>QDay Aevum Testnet (Chain 44005)</strong> with{" "}
-              <strong>zero native tQDAY gas</strong> via tUSD8&apos;s native EIP-3009{" "}
-              <code className="mono">receiveWithAuthorization</code>, parameter-bound anti-tamper nonces,
-              capped arbitration (&le;2.50%), and a circuit breaker that <strong>never traps user funds</strong>.
+              Deployed live on <strong>QDay Aevum Testnet (Chain 44005)</strong> at{" "}
+              <a
+                href={explorerAddressUrl(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+                target="_blank"
+                rel="noreferrer"
+                className="mono"
+                style={{ color: "var(--emerald-bright)" }}
+              >
+                {shortAddr(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+              </a>
+              . Fund multi-milestone stablecoin agreements with <strong>zero native tQDAY gas</strong> via
+              tUSD8&apos;s native EIP-3009 <code className="mono">receiveWithAuthorization</code>,
+              parameter-bound anti-tamper nonces, capped arbitration (&le;2.50%), and a circuit breaker that{" "}
+              <strong>never traps user funds</strong>.
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button
@@ -430,31 +457,38 @@ export default function App() {
                 className={mode === "live" ? "btn btn-primary btn-sm" : "btn btn-sm"}
                 onClick={() => setMode("live")}
               >
-                <Layers size={14} /> Live Aevum Contract Mode
+                <Layers size={14} /> Live On-Chain Proofs (10 Txs)
               </button>
+              <a
+                href={explorerAddressUrl(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm"
+              >
+                AevumEscrow on Explorer <ExternalLink size={13} />
+              </a>
               <a
                 href={explorerAddressUrl(AEVUM_CONFIG.contracts.tusd8)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-sm"
               >
-                Inspect tUSD8 on Explorer <ExternalLink size={13} />
+                tUSD8 on Explorer <ExternalLink size={13} />
               </a>
             </div>
           </div>
 
           <div className="hero-metrics">
             <div className="metric-box">
-              <div className="metric-label">Protocol Locked</div>
+              <div className="metric-label">Simulator Locked</div>
               <div className="metric-value" style={{ color: "var(--emerald-bright)" }}>
                 {formatMicroTusd8(lockedTotal)} tUSD8
               </div>
             </div>
             <div className="metric-box">
-              <div className="metric-label">Active / Total Deals</div>
-              <div className="metric-value">
-                {protocol.deals.filter((d) => d.status === "Active" || d.status === "Disputed").length} /{" "}
-                {protocol.deals.length}
+              <div className="metric-label">Live On-Chain Deals</div>
+              <div className="metric-value" style={{ color: "var(--emerald-bright)" }}>
+                {telemetry.escrowDealCount} Settled
               </div>
             </div>
             <div className="metric-box">
@@ -467,8 +501,8 @@ export default function App() {
               </div>
             </div>
             <div className="metric-box">
-              <div className="metric-label">Foundry + Fork Suite</div>
-              <div className="metric-value">20 / 20 PASS</div>
+              <div className="metric-label">Foundry + Live E2E</div>
+              <div className="metric-value">20/20 + 10 Txs</div>
             </div>
           </div>
         </section>
@@ -477,9 +511,21 @@ export default function App() {
         <section className="card">
           <div className="card-header">
             <h2 className="card-title">
-              <Activity size={17} color="#34d399" /> Live Aevum Testnet Telemetry (Chain 44005)
+              <Activity size={17} color="#34d399" /> Live QDay Aevum Testnet Telemetry &amp; On-Chain State (Chain 44005)
             </h2>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span className="pill pill-emerald">
+                AevumEscrow:{" "}
+                <a
+                  href={explorerAddressUrl(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mono"
+                  style={{ color: "inherit" }}
+                >
+                  {shortAddr(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+                </a>
+              </span>
               <span className="pill">
                 RPC: <span className="mono">https://rpc-test.qday.info</span>
               </span>
@@ -491,18 +537,31 @@ export default function App() {
 
           <div className="rpc-grid">
             <div className="metric-box">
-              <div className="metric-label">Chain ID / EVM</div>
+              <div className="metric-label">Chain ID / Latest Block</div>
               <div className="metric-value">
-                {telemetry.chainId} · {AEVUM_CONFIG.evmVersion}
+                {telemetry.chainId} · #{telemetry.blockNumber.toLocaleString()}
               </div>
               <div className="brand-sub">
-                {telemetry.latencyMs !== null ? `Live JSON-RPC (${telemetry.latencyMs}ms)` : "Verified Snapshot"}
+                {telemetry.latencyMs !== null
+                  ? `Live JSON-RPC (${telemetry.latencyMs}ms) · shanghai`
+                  : "Verified Snapshot · shanghai"}
               </div>
             </div>
             <div className="metric-box">
-              <div className="metric-label">Latest Block</div>
-              <div className="metric-value">#{telemetry.blockNumber.toLocaleString()}</div>
-              <div className="brand-sub">eth_getLogs cap: 1,000 blocks</div>
+              <div className="metric-label">Live AevumEscrow State</div>
+              <div className="metric-value" style={{ color: "var(--emerald-bright)" }}>
+                {telemetry.escrowDealCount} Deals · {formatMicroTusd8(BigInt(telemetry.escrowTotalLockedMicro))} Locked
+              </div>
+              <div className="brand-sub">
+                Status: {telemetry.escrowNewDealsPaused ? "Paused (New)" : "Operational"} ·{" "}
+                <a
+                  href={explorerTxUrl(manifest?.deployTxHash ?? AEVUM_CONFIG.contracts.deployTxHash)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Deploy Tx <ExternalLink size={11} />
+                </a>
+              </div>
             </div>
             <div className="metric-box">
               <div className="metric-label">Live tUSD8 Supply</div>
@@ -537,49 +596,93 @@ export default function App() {
           <section className="card" style={{ borderColor: "var(--emerald)" }}>
             <div className="card-header">
               <h2 className="card-title">
-                <Layers size={17} color="#34d399" /> Live Aevum Testnet Contract Deployment Status
+                <Layers size={17} color="#34d399" /> Live QDay Aevum Testnet Deployment &amp; On-Chain E2E Proof
               </h2>
-              <span className="pill pill-cyan">
-                {manifest?.escrow ? "Broadcasted on Chain 44005" : "Fork-Verified · 1-Command Broadcast Ready"}
+              <span className="pill pill-emerald">
+                <CheckCircle2 size={13} /> Deployed &amp; Verified E2E (All 3 Rails · 10/10 Txs)
               </span>
             </div>
             <div className="grid-3">
               <div className="metric-box">
-                <div className="metric-label">Deployer Wallet (Keystore)</div>
+                <div className="metric-label">Live AevumEscrow Contract</div>
+                <div className="addr-truncate">
+                  <a
+                    href={explorerAddressUrl(manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {manifest?.escrow ?? AEVUM_CONFIG.contracts.escrow}
+                  </a>
+                </div>
+                <div className="brand-sub">
+                  Block #{(manifest?.deployBlock ?? AEVUM_CONFIG.contracts.deployBlock).toLocaleString()} ·{" "}
+                  <a
+                    href={explorerTxUrl(manifest?.deployTxHash ?? AEVUM_CONFIG.contracts.deployTxHash)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Deploy Tx <ExternalLink size={11} />
+                  </a>
+                </div>
+              </div>
+              <div className="metric-box">
+                <div className="metric-label">Live tUSD8 Stablecoin (6 dec)</div>
+                <div className="addr-truncate">
+                  <a href={explorerAddressUrl(AEVUM_CONFIG.contracts.tusd8)} target="_blank" rel="noreferrer">
+                    {AEVUM_CONFIG.contracts.tusd8}
+                  </a>
+                </div>
+                <div className="brand-sub">EIP-2612 Permit + EIP-3009 ReceiveWithAuthorization</div>
+              </div>
+              <div className="metric-box">
+                <div className="metric-label">Deployer / Owner Wallet</div>
                 <div className="addr-truncate">
                   <a href={explorerAddressUrl(AEVUM_CONFIG.contracts.deployer)} target="_blank" rel="noreferrer">
                     {AEVUM_CONFIG.contracts.deployer}
                   </a>
                 </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">AevumEscrow Address</div>
-                <div className="addr-truncate">
-                  {manifest?.escrow ? (
-                    <a href={explorerAddressUrl(manifest.escrow)} target="_blank" rel="noreferrer">
-                      {manifest.escrow}
-                    </a>
-                  ) : (
-                    "Awaiting 1 tQDAY Discord /faucet -> 1-command broadcast"
-                  )}
+                <div className="brand-sub">
+                  Max Deal Cap: {formatMicroTusd8(BigInt(telemetry.escrowMaxDealMicro))} tUSD8
                 </div>
               </div>
-              <div className="metric-box">
-                <div className="metric-label">Multicall3 (Aevum)</div>
-                <div className="addr-truncate">{AEVUM_CONFIG.contracts.multicall3}</div>
-              </div>
             </div>
-            <div style={{ marginTop: 12 }}>
-              <div className="metric-label" style={{ marginBottom: 6 }}>
-                Exact 1-Command Testnet Broadcast (Shanghai EVM + Legacy Type-0 Tx)
+
+            {manifest?.liveTransactions && manifest.liveTransactions.length > 0 && (
+              <div style={{ marginTop: 14, overflowX: "auto" }}>
+                <div className="metric-label" style={{ marginBottom: 6 }}>
+                  Verified On-Chain Transactions on QDay Aevum Testnet (Chain 44005 · 2.50 tUSD8 Settled Across 3 Deals)
+                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left", color: "var(--emerald-bright)" }}>
+                      <th style={{ padding: "8px 10px" }}>Rail</th>
+                      <th style={{ padding: "8px 10px" }}>Action</th>
+                      <th style={{ padding: "8px 10px" }}>Block</th>
+                      <th style={{ padding: "8px 10px" }}>Tx Hash (Explorer)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {manifest.liveTransactions.map((tx) => (
+                      <tr key={tx.txHash} style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                        <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
+                          <span className="pill">{tx.rail}</span>
+                        </td>
+                        <td style={{ padding: "7px 10px" }}>{tx.label}</td>
+                        <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }} className="mono">
+                          #{tx.blockNumber.toLocaleString()}
+                        </td>
+                        <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }} className="mono">
+                          <a href={explorerTxUrl(tx.txHash)} target="_blank" rel="noreferrer">
+                            {shortAddr(tx.txHash)} <ExternalLink size={11} />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <pre className="code-box">{`cd contracts
-cast wallet import aevum-deployer --interactive
-WRITE_DEPLOYMENTS=1 forge script script/DeployAevum.s.sol:DeployAevum \\
-  --rpc-url https://rpc-test.qday.info \\
-  --account aevum-deployer \\
-  --evm-version shanghai --legacy --broadcast`}</pre>
-            </div>
+            )}
+
             {walletStatus && (
               <div className="brand-sub" style={{ marginTop: 8 }}>
                 Wallet status: {walletStatus}
